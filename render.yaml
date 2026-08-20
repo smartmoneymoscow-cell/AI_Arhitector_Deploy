@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: architect-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    rootDir: .
+    region: oregon
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: GOOGLE_FALLBACK_KEYS
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_FALLBACK_KEYS
+        sync: false
+      - key: LLM_MODEL
+        value: google/gemini-2.5-flash:free
+      - key: FRONTEND_DIR
+        value: /app/frontend
+      - key: PORT
+        value: "8080"
+      - key: CORS_ORIGINS
+        value: "https://smartmoneymoscow-cell.github.io"
+      - key: PYTHONUNBUFFERED
+        value: "1"
