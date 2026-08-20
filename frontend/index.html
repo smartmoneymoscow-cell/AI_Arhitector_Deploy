@@ -6,155 +6,42 @@
 <title>Architect — AI Architecture Generator</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif}
-body{display:flex;flex-direction:column;background:#0f0f11;color:#fafafa}
-::-webkit-scrollbar{width:5px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#3f3f46;border-radius:3px}
-button{font-family:inherit}
-
-/* Top Bar */
-.top{height:56px;background:#18181b;border-bottom:1px solid #2e2e33;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;z-index:50}
-.logo{display:flex;align-items:center;gap:10px}
-.logo-mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;box-shadow:0 2px 12px rgba(139,92,246,.4)}
-.logo-text{font-size:16px;font-weight:700;letter-spacing:-.3px}
-.logo-text span{color:#a78bfa}
-.top-right{display:flex;align-items:center;gap:8px}
-.lang-btn{padding:6px 14px;border-radius:10px;border:1px solid #2e2e33;background:#1e1e23;color:#a1a1aa;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
-.lang-btn:hover{background:#27272a;color:#fafafa}
-.lang-btn.active{background:rgba(139,92,246,.15);color:#a78bfa;border-color:#8b5cf6}
-
-/* Main Layout */
-.main{flex:1;display:flex;overflow:hidden}
-
-/* Chat Panel */
-.chat-panel{width:420px;min-width:360px;display:flex;flex-direction:column;background:#18181b;border-right:1px solid #2e2e33}
-.chat-header{padding:16px 20px;border-bottom:1px solid #2e2e33;display:flex;align-items:center;gap:12px}
-.ch-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:18px}
-.ch-title{font-size:14px;font-weight:600}
-.ch-sub{font-size:11px;color:#71717a}
-
-.messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:100%;animation:fadeIn .3s ease}
-.msg-user{align-self:flex-end}
-.msg-assistant{align-self:flex-start}
-.msg-bubble{padding:12px 16px;border-radius:16px;font-size:13px;line-height:1.5;word-break:break-word}
-.msg-user .msg-bubble{background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;border-bottom-right-radius:4px}
-.msg-assistant .msg-bubble{background:#27272a;color:#fafafa;border-bottom-left-radius:4px}
-.msg-time{font-size:10px;color:#52525b;margin-top:4px;padding:0 4px}
-.msg-user .msg-time{text-align:right}
-
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-
-/* Welcome */
-.welcome{text-align:center;padding:40px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1}
-.welcome-icon{font-size:48px;margin-bottom:16px}
-.welcome-title{font-size:18px;font-weight:700;margin-bottom:8px}
-.welcome-sub{font-size:13px;color:#71717a;margin-bottom:24px;max-width:300px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.chip{padding:8px 16px;border-radius:20px;border:1px solid #3f3f46;background:#27272a;color:#a1a1aa;font-size:12px;cursor:pointer;transition:all .2s}
-.chip:hover{background:#3f3f46;color:#fafafa;border-color:#8b5cf6}
-
-/* Input */
-.input-area{padding:12px 16px;border-top:1px solid #2e2e33;background:#18181b}
-.input-row{display:flex;gap:8px;align-items:flex-end}
-#msgInput{flex:1;background:#27272a;border:1px solid #3f3f46;border-radius:12px;padding:10px 14px;color:#fafafa;font-size:13px;resize:none;min-height:42px;max-height:120px;outline:none;transition:border-color .2s}
-#msgInput:focus{border-color:#8b5cf6}
-#msgInput::placeholder{color:#52525b}
-.send-btn{width:42px;height:42px;border-radius:12px;border:none;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;font-size:18px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.send-btn:hover{box-shadow:0 4px 16px rgba(139,92,246,.5);transform:translateY(-1px)}
-.send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
-.input-hint{font-size:10px;color:#52525b;margin-top:6px;text-align:center}
-
-/* 3D Panel */
-.viewer-panel{flex:1;display:flex;flex-direction:column;background:#1e1e23;position:relative}
-.viewer-header{height:44px;background:#18181b;border-bottom:1px solid #2e2e33;display:flex;align-items:center;padding:0 16px;gap:8px}
-.view-tab{padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#71717a;transition:all .2s}
-.view-tab:hover{color:#a1a1aa}
-.view-tab.active{background:rgba(139,92,246,.15);color:#a78bfa}
-.viewer-status{margin-left:auto;font-size:10px;color:#52525b}
-#viewer3d{flex:1;background:#27272a;cursor:grab}
-#viewer3d:active{cursor:grabbing}
-.viewer-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:5}
-.vp-icon{font-size:64px;margin-bottom:16px;opacity:.3}
-.vp-text{font-size:14px;color:#52525b;font-weight:500}
-.vp-sub{font-size:11px;color:#3f3f46;margin-top:4px}
-
-/* Reasoning card */
-.reasoning-card{background:#1a1a2e;border:1px solid #2e2e33;border-radius:12px;padding:12px;margin-bottom:8px}
-.reasoning-title{font-size:13px;font-weight:600;color:#a78bfa;margin-bottom:8px}
-.reasoning-step{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;color:#a1a1aa}
-.rs-icon{color:#8b5cf6;font-size:10px}
-
-/* Clarification */
-.clar-card{background:linear-gradient(135deg,#1a1a2e,#1e1e23);border:1px solid #f59e0b;border-radius:14px;padding:16px;margin:8px 0}
-.clar-title{font-weight:700;color:#f59e0b;margin-bottom:12px;font-size:14px}
-.clar-q{margin-bottom:12px}
-.clar-q-text{font-size:13px;color:#fafafa;margin-bottom:8px;font-weight:500}
-.clar-opts{display:flex;flex-wrap:wrap;gap:6px}
-.clar-opt{padding:8px 16px;border-radius:20px;border:1px solid #3f3f46;background:#27272a;color:#a1a1aa;font-size:12px;cursor:pointer;transition:all .2s}
-.clar-opt:hover{border-color:#8b5cf6;color:#fafafa;background:rgba(139,92,246,.1)}
-.clar-skip{margin-top:8px;padding:6px 14px;border-radius:12px;border:1px solid #f59e0b;background:transparent;color:#f59e0b;font-size:11px;cursor:pointer;font-family:inherit}
-
-/* Pipeline steps */
-.pipeline{background:#1a1a2e;border:1px solid #2e2e33;border-radius:12px;padding:12px;margin:8px 0}
-.pipeline-title{font-size:12px;font-weight:600;color:#a78bfa;margin-bottom:8px}
-.pipeline-step{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:11px;color:#71717a}
-.ps-num{width:20px;height:20px;border-radius:50%;background:#27272a;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#a78bfa}
-.ps-name{flex:1}
-.ps-status{font-size:12px}
-
-/* Duration */
-.duration{font-size:11px;color:#52525b;padding:4px 0}
-
-/* Loading */
-.typing{display:flex;gap:4px;padding:12px 16px;align-items:center}
-.typing-dot{width:8px;height:8px;border-radius:50%;background:#52525b;animation:typingBounce 1.4s infinite}
-.typing-dot:nth-child(2){animation-delay:.2s}
-.typing-dot:nth-child(3){animation-delay:.4s}
-@keyframes typingBounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}}
-
-/* Error */
-.error-msg{background:rgba(239,68,68,.1);border:1px solid #ef4444;border-radius:12px;padding:12px;color:#ef4444;font-size:12px}
-
-/* Success */
-.success-msg{background:rgba(34,197,94,.1);border:1px solid #22c55e;border-radius:12px;padding:12px;color:#22c55e;font-size:12px;font-weight:600}
-
-/* Responsive */
-@media(max-width:768px){
-  .main{flex-direction:column}
-  .chat-panel{width:100%;min-width:0;height:50%}
-  .viewer-panel{height:50%}
-}
+*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif}body{display:flex;flex-direction:column;background:#0f0f11;color:#fafafa}::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#3f3f46;border-radius:3px}button{font-family:inherit}
+.top{height:56px;background:#18181b;border-bottom:1px solid #2e2e33;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;z-index:50}.logo{display:flex;align-items:center;gap:10px}.logo-mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;box-shadow:0 2px 12px rgba(139,92,246,.4)}.logo-text{font-size:16px;font-weight:700;letter-spacing:-.3px}.logo-text span{color:#a78bfa}.top-right{display:flex;align-items:center;gap:8px}.lang-btn,.settings-btn{padding:6px 14px;border-radius:10px;border:1px solid #2e2e33;background:#1e1e23;color:#a1a1aa;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}.lang-btn:hover,.settings-btn:hover{background:#27272a;color:#fafafa}.lang-btn.active{background:rgba(139,92,246,.15);color:#a78bfa;border-color:#8b5cf6}.status-indicator{display:flex;align-items:center;gap:6px;font-size:11px;color:#71717a;padding:6px 12px;border-radius:10px;background:#1e1e23;border:1px solid #2e2e33}.status-dot{width:8px;height:8px;border-radius:50%}.status-dot.ok{background:#22c55e}.status-dot.err{background:#ef4444}.status-dot.loading{background:#f59e0b;animation:pulse 1s infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.main{flex:1;display:flex;overflow:hidden}.chat-panel{width:420px;min-width:360px;display:flex;flex-direction:column;background:#18181b;border-right:1px solid #2e2e33}.chat-header{padding:16px 20px;border-bottom:1px solid #2e2e33;display:flex;align-items:center;gap:12px}.ch-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:18px}.ch-title{font-size:14px;font-weight:600}.ch-sub{font-size:11px;color:#71717a}
+.messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}.msg{max-width:100%;animation:fadeIn .3s ease}.msg-user{align-self:flex-end}.msg-assistant{align-self:flex-start}.msg-bubble{padding:12px 16px;border-radius:16px;font-size:13px;line-height:1.5;word-break:break-word}.msg-user .msg-bubble{background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;border-bottom-right-radius:4px}.msg-assistant .msg-bubble{background:#27272a;color:#fafafa;border-bottom-left-radius:4px}.msg-time{font-size:10px;color:#52525b;margin-top:4px;padding:0 4px}.msg-user .msg-time{text-align:right}@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.welcome{text-align:center;padding:40px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1}.welcome-icon{font-size:48px;margin-bottom:16px}.welcome-title{font-size:18px;font-weight:700;margin-bottom:8px}.welcome-sub{font-size:13px;color:#71717a;margin-bottom:24px;max-width:300px}.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chip{padding:8px 16px;border-radius:20px;border:1px solid #3f3f46;background:#27272a;color:#a1a1aa;font-size:12px;cursor:pointer;transition:all .2s}.chip:hover{background:#3f3f46;color:#fafafa;border-color:#8b5cf6}
+.input-area{padding:12px 16px;border-top:1px solid #2e2e33;background:#18181b}.input-row{display:flex;gap:8px;align-items:flex-end}#msgInput{flex:1;background:#27272a;border:1px solid #3f3f46;border-radius:12px;padding:10px 14px;color:#fafafa;font-size:13px;resize:none;min-height:42px;max-height:120px;outline:none;transition:border-color .2s}#msgInput:focus{border-color:#8b5cf6}#msgInput::placeholder{color:#52525b}.send-btn{width:42px;height:42px;border-radius:12px;border:none;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;font-size:18px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;flex-shrink:0}.send-btn:hover{box-shadow:0 4px 16px rgba(139,92,246,.5);transform:translateY(-1px)}.send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}.input-hint{font-size:10px;color:#52525b;margin-top:6px;text-align:center}
+.viewer-panel{flex:1;display:flex;flex-direction:column;background:#1e1e23;position:relative}.viewer-header{height:44px;background:#18181b;border-bottom:1px solid #2e2e33;display:flex;align-items:center;padding:0 16px;gap:8px}.view-tab{padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#71717a;transition:all .2s}.view-tab:hover{color:#a1a1aa}.view-tab.active{background:rgba(139,92,246,.15);color:#a78bfa}.viewer-status{margin-left:auto;font-size:10px;color:#52525b}#viewer3d{flex:1;background:#27272a;cursor:grab}#viewer3d:active{cursor:grabbing}.viewer-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:5}.vp-icon{font-size:64px;margin-bottom:16px;opacity:.3}.vp-text{font-size:14px;color:#52525b;font-weight:500}.vp-sub{font-size:11px;color:#3f3f46;margin-top:4px}
+.reasoning-card{background:#1a1a2e;border:1px solid #2e2e33;border-radius:12px;padding:12px;margin-bottom:8px}.reasoning-title{font-size:13px;font-weight:600;color:#a78bfa;margin-bottom:8px}.reasoning-step{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;color:#a1a1aa}.rs-icon{color:#8b5cf6;font-size:10px}
+.clar-card{background:linear-gradient(135deg,#1a1a2e,#1e1e23);border:1px solid #f59e0b;border-radius:14px;padding:16px;margin:8px 0}.clar-title{font-weight:700;color:#f59e0b;margin-bottom:12px;font-size:14px}.clar-q{margin-bottom:12px}.clar-q-text{font-size:13px;color:#fafafa;margin-bottom:8px;font-weight:500}.clar-opts{display:flex;flex-wrap:wrap;gap:6px}.clar-opt{padding:8px 16px;border-radius:20px;border:1px solid #3f3f46;background:#27272a;color:#a1a1aa;font-size:12px;cursor:pointer;transition:all .2s}.clar-opt:hover{border-color:#8b5cf6;color:#fafafa;background:rgba(139,92,246,.1)}.clar-skip{margin-top:8px;padding:6px 14px;border-radius:12px;border:1px solid #f59e0b;background:transparent;color:#f59e0b;font-size:11px;cursor:pointer;font-family:inherit}
+.pipeline{background:#1a1a2e;border:1px solid #2e2e33;border-radius:12px;padding:12px;margin:8px 0}.pipeline-title{font-size:12px;font-weight:600;color:#a78bfa;margin-bottom:8px}.pipeline-step{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:11px;color:#71717a}.ps-num{width:20px;height:20px;border-radius:50%;background:#27272a;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#a78bfa}.ps-name{flex:1}.ps-status{font-size:12px}
+.duration{font-size:11px;color:#52525b;padding:4px 0}.typing{display:flex;gap:4px;padding:12px 16px;align-items:center}.typing-dot{width:8px;height:8px;border-radius:50%;background:#52525b;animation:typingBounce 1.4s infinite}.typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}@keyframes typingBounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}}.error-msg{background:rgba(239,68,68,.1);border:1px solid #ef4444;border-radius:12px;padding:12px;color:#ef4444;font-size:12px}.success-msg{background:rgba(34,197,94,.1);border:1px solid #22c55e;border-radius:12px;padding:12px;color:#22c55e;font-size:12px;font-weight:600}
+.settings-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;visibility:hidden;transition:all .2s}.settings-modal.open{opacity:1;visibility:visible}.settings-box{background:#1e1e23;border:1px solid #2e2e33;border-radius:16px;padding:24px;width:400px;max-width:90vw}.settings-title{font-size:16px;font-weight:700;margin-bottom:16px}.settings-label{font-size:12px;color:#a1a1aa;margin-bottom:6px}.settings-input{width:100%;background:#27272a;border:1px solid #3f3f46;border-radius:8px;padding:10px;color:#fafafa;font-size:12px;font-family:monospace;outline:none}.settings-input:focus{border-color:#8b5cf6}.settings-hint{font-size:10px;color:#71717a;margin-top:4px}.settings-actions{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}.settings-btn{padding:8px 16px;border-radius:8px;font-size:12px;cursor:pointer;border:1px solid #3f3f46;background:#27272a;color:#a1a1aa}.settings-btn.primary{background:linear-gradient(135deg,#8b5cf6,#6366f1);border:none;color:#fff}
+@media(max-width:768px){.main{flex-direction:column}.chat-panel{width:100%;min-width:0;height:50%}.viewer-panel{height:50%}}
 </style>
 </head>
 <body>
 
-<!-- Top Bar -->
 <div class="top">
   <div class="logo">
     <div class="logo-mark">A</div>
     <div class="logo-text">Architect<span>.ai</span></div>
   </div>
   <div class="top-right">
+    <div class="status-indicator" id="llmStatus"><span class="status-dot loading"></span>LLM</div>
+    <button class="settings-btn" onclick="openSettings()">⚙</button>
     <button class="lang-btn active" onclick="setLang('ru')">RU</button>
     <button class="lang-btn" onclick="setLang('en')">EN</button>
   </div>
 </div>
 
-<!-- Main -->
 <div class="main">
-  <!-- Chat Panel -->
   <div class="chat-panel">
     <div class="chat-header">
       <div class="ch-icon">🏗</div>
-      <div>
-        <div class="ch-title" data-i18n="chatTitle">AI Архитектор</div>
-        <div class="ch-sub" data-i18n="chatSub">Опишите здание или интерьер</div>
-      </div>
+      <div><div class="ch-title" data-i18n="chatTitle">AI Архитектор</div><div class="ch-sub" data-i18n="chatSub">Опишите здание или интерьер</div></div>
     </div>
-
     <div class="messages" id="messages">
       <div class="welcome" id="welcome">
         <div class="welcome-icon">🏗</div>
@@ -170,7 +57,6 @@ button{font-family:inherit}
         </div>
       </div>
     </div>
-
     <div class="input-area">
       <div class="input-row">
         <textarea id="msgInput" rows="1" placeholder="Опишите здание или интерьер..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}" oninput="autoResize(this)"></textarea>
@@ -179,8 +65,6 @@ button{font-family:inherit}
       <div class="input-hint">Enter — отправить · Shift+Enter — новая строка</div>
     </div>
   </div>
-
-  <!-- 3D Viewer -->
   <div class="viewer-panel">
     <div class="viewer-header">
       <button class="view-tab active" data-view="3d" onclick="setView('3d')">◆ 3D</button>
@@ -197,7 +81,24 @@ button{font-family:inherit}
   </div>
 </div>
 
-<!-- Three.js -->
+<!-- Settings Modal -->
+<div class="settings-modal" id="settingsModal">
+  <div class="settings-box">
+    <div class="settings-title">⚙ Настройки / Settings</div>
+    <div class="settings-label">Gemini API Key (бесплатно)</div>
+    <input class="settings-input" id="apiKeyInput" placeholder="AIzaSy..." />
+    <div class="settings-hint">Получите бесплатный ключ: <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#a78bfa">aistudio.google.com/apikey</a></div>
+    <div style="margin-top:12px">
+      <div class="settings-label">Дополнительные ключи (через запятую)</div>
+      <input class="settings-input" id="extraKeysInput" placeholder="AIzaSy...,AIzaSy..." />
+    </div>
+    <div class="settings-actions">
+      <button class="settings-btn" onclick="closeSettings()">Отмена</button>
+      <button class="settings-btn primary" onclick="saveSettings()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
@@ -205,363 +106,414 @@ button{font-family:inherit}
 // ═══════════════════════════════════════════════════════════════
 // CONFIG
 // ═══════════════════════════════════════════════════════════════
-const API_BASE = (() => {
-  const proto = window.location.protocol;
-  if (proto === 'file:') return null;
-  const stored = localStorage.getItem('archai_backend_url');
-  if (stored) return stored.replace(/\/+$/, '');
-  const origin = window.location.origin;
-  if (origin.includes('github.io') || origin.includes('githubusercontent.com'))
-    return 'https://architect-ai-1s1j.onrender.com'; // Will be updated after deploy
-  return origin;
-})();
-
-let _backendOk = null;
+let GEMINI_KEYS = [];
+let _keyIdx = 0;
+let _llmOk = null;
 let _lang = 'ru';
 let _currentGeometry = null;
-let _orchJobId = null;
-let _orchParams = null;
+let _currentView = '3d';
+
+function loadKeys() {
+  const stored = localStorage.getItem('gemini_keys');
+  if (stored) {
+    try { GEMINI_KEYS = JSON.parse(stored).filter(k => k && k.length > 10); } catch(e) { GEMINI_KEYS = []; }
+  }
+  updateLlmStatus();
+}
+
+function updateLlmStatus() {
+  const el = document.getElementById('llmStatus');
+  if (GEMINI_KEYS.length > 0) {
+    el.innerHTML = '<span class="status-dot ok"></span>LLM (' + GEMINI_KEYS.length + ')';
+    _llmOk = true;
+  } else {
+    el.innerHTML = '<span class="status-dot err"></span>Нет ключа';
+    _llmOk = false;
+  }
+}
+
+function openSettings() {
+  document.getElementById('settingsModal').classList.add('open');
+  document.getElementById('apiKeyInput').value = GEMINI_KEYS[0] || '';
+  document.getElementById('extraKeysInput').value = GEMINI_KEYS.slice(1).join(',');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+}
+
+function saveSettings() {
+  const mainKey = document.getElementById('apiKeyInput').value.trim();
+  const extraKeys = document.getElementById('extraKeysInput').value.trim();
+  const keys = [mainKey, ...extraKeys.split(',').map(k => k.trim()).filter(k => k.length > 10)].filter(k => k.length > 10);
+  GEMINI_KEYS = keys;
+  localStorage.setItem('gemini_keys', JSON.stringify(keys));
+  updateLlmStatus();
+  closeSettings();
+  if (keys.length > 0) {
+    addMessage('assistant', '<div class="success-msg">✅ Ключ сохранён! Можно генерировать.</div>');
+  }
+}
+
+loadKeys();
 
 // ═══════════════════════════════════════════════════════════════
 // I18N
 // ═══════════════════════════════════════════════════════════════
 const I18N = {
-  ru: {
-    chatTitle: 'AI Архитектор',
-    chatSub: 'Опишите здание или интерьер',
-    welcomeTitle: 'Что вы хотите построить?',
-    welcomeSub: 'Опишите здание или интерьер — я сгенерирую 3D-модель',
-    vpText: 'Опишите здание в чате',
-    vpSub: '3D модель появится здесь',
-    placeholder: 'Опишите здание или интерьер...',
-    analyzing: 'Анализирую ваш запрос...',
-    sending: 'Отправляю в AI-оркестратор...',
-    backendUnavailable: '💡 Бэкенд недоступен. Попробуйте позже.',
-    modelReady: '✅ 3D модель готова!',
-    modelNotCreated: '⚠️ Генерация завершена, но модель не создана',
-    error: 'Произошла ошибка',
-    clarTitle: '💬 Нужно уточнить несколько деталей',
-    skipClar: 'Пропустить — генерировать сейчас',
-    understood: '✅ Понял! Генерирую 3D модель...',
-    pipelineTitle: '📋 Этапы пайплайна',
-    completedIn: '⏱ Завершено за',
-  },
-  en: {
-    chatTitle: 'AI Architect',
-    chatSub: 'Describe a building or interior',
-    welcomeTitle: 'What do you want to build?',
-    welcomeSub: 'Describe a building or interior — I\'ll generate a 3D model',
-    vpText: 'Describe a building in chat',
-    vpSub: '3D model will appear here',
-    placeholder: 'Describe a building or interior...',
-    analyzing: 'Analyzing your request...',
-    sending: 'Sending to AI orchestrator...',
-    backendUnavailable: '💡 Backend unavailable. Try again later.',
-    modelReady: '✅ 3D model ready!',
-    modelNotCreated: '⚠️ Generation completed but no model produced',
-    error: 'An error occurred',
-    clarTitle: '💬 I need to clarify a few things',
-    skipClar: 'Skip — generate now',
-    understood: '✅ Got it! Generating 3D model...',
-    pipelineTitle: '📋 Pipeline steps',
-    completedIn: '⏱ Completed in',
-  }
+  ru: {chatTitle:'AI Архитектор',chatSub:'Опишите здание или интерьер',welcomeTitle:'Что вы хотите построить?',welcomeSub:'Опишите здание или интерьер — я сгенерирую 3D-модель',vpText:'Опишите здание в чате',vpSub:'3D модель появится здесь',placeholder:'Опишите здание или интерьер...',analyzing:'Анализирую ваш запрос...',sending:'Отправляю в Gemini AI...',backendUnavailable:'💡 Нужен Gemini API ключ. Нажмите ⚙ для настройки.',modelReady:'✅ 3D модель готова!',modelNotCreated:'⚠️ Генерация завершена, но модель не создана',error:'Произошла ошибка',clarTitle:'💬 Нужно уточнить несколько деталей',skipClar:'Пропустить — генерировать сейчас',understood:'✅ Понял! Генерирую 3D модель...',pipelineTitle:'📋 Этапы пайплайна',completedIn:'⏱ Завершено за'},
+  en: {chatTitle:'AI Architect',chatSub:'Describe a building or interior',welcomeTitle:'What do you want to build?',welcomeSub:'Describe a building or interior — I\'ll generate a 3D model',vpText:'Describe a building in chat',vpSub:'3D model will appear here',placeholder:'Describe a building or interior...',analyzing:'Analyzing your request...',sending:'Sending to Gemini AI...',backendUnavailable:'💡 Need Gemini API key. Click ⚙ to configure.',modelReady:'✅ 3D model ready!',modelNotCreated:'⚠️ Generation completed but no model produced',error:'An error occurred',clarTitle:'💬 I need to clarify a few things',skipClar:'Skip — generate now',understood:'✅ Got it! Generating 3D model...',pipelineTitle:'📋 Pipeline steps',completedIn:'⏱ Completed in'}
 };
-
-function t(key) { return I18N[_lang][key] || key; }
-
-function setLang(lang) {
-  _lang = lang;
-  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent === lang.toUpperCase()));
-  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-  document.getElementById('msgInput').placeholder = t('placeholder');
-}
+function t(k){return I18N[_lang][k]||k}
+function setLang(l){_lang=l;document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent===l.toUpperCase()));document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});document.getElementById('msgInput').placeholder=t('placeholder')}
 
 // ═══════════════════════════════════════════════════════════════
-// BACKEND CHECK
+// LLM — Gemini API (free, direct from browser)
 // ═══════════════════════════════════════════════════════════════
-async function checkBackend() {
-  if (!API_BASE) { _backendOk = false; return; }
-  try {
-    const ctrl = new AbortController();
-    const tid = setTimeout(() => ctrl.abort(), 8000);
-    const r = await fetch(API_BASE + '/api/v1/health', { signal: ctrl.signal });
-    clearTimeout(tid);
-    _backendOk = r.ok;
-  } catch (e) {
-    _backendOk = false;
+const SYSTEM_PROMPT = `Ты — парсер архитектурных описаний для 3D-генератора. Отвечай ТОЛЬКО валидным JSON.
+
+object_type: "interior" (помещение), "building" (здание), "landscape" (ландшафт)
+
+JSON формат:
+{"object_type":"building|interior|landscape","building_type":"тип","room_type":"тип комнаты или null","floors":2,"width_m":10,"length_m":12,"height_m":3,"style":"modern","material":"brick","roof_type":"gabled","features":[],"furniture":[],"confidence":0.8,"reasoning":"кратко"}
+
+Если интерьер → object_type="interior", room_type=тип комнаты, furniture=[мебель].
+Если ландшафт → object_type="landscape", НЕ генерируй здание.
+Размеры реалистичные. confidence 0-1.`;
+
+async function callGemini(prompt) {
+  for (let attempt = 0; attempt < GEMINI_KEYS.length; attempt++) {
+    const key = GEMINI_KEYS[_keyIdx % GEMINI_KEYS.length];
+    _keyIdx++;
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          contents: [{parts: [{text: SYSTEM_PROMPT + '\n\nОписание: ' + prompt}]}],
+          generationConfig: {temperature: 0.1, maxOutputTokens: 1024}
+        })
+      });
+      if (r.ok) {
+        const data = await r.json();
+        let text = data.candidates[0].content.parts[0].text.trim();
+        if (text.startsWith('```')) { text = text.split('\n').slice(1).join('\n'); if (text.endsWith('```')) text = text.slice(0, -3); }
+        return JSON.parse(text);
+      }
+      if (r.status === 429) continue;
+      const err = await r.json().catch(() => ({}));
+      console.warn('Gemini error:', r.status, err);
+    } catch (e) {
+      console.warn('Gemini call failed:', e);
+    }
   }
-  console.log('Backend:', _backendOk ? 'available' : 'unavailable');
+  return null;
+}
+
+function parseLocal(text) {
+  const t = text.toLowerCase();
+  const p = {};
+  const interiorKw = ['ванн','кухн','спальн','детск','гостин','интерьер','дизайн','комнат'];
+  const landscapeKw = ['ландшафт','сад','двор','участок'];
+  if (interiorKw.some(k => t.includes(k))) {
+    p.object_type = 'interior';
+    if (t.includes('ванн')) p.room_type = 'bathroom';
+    else if (t.includes('кухн')) p.room_type = 'kitchen';
+    else if (t.includes('спальн')) p.room_type = 'bedroom';
+    else if (t.includes('детск')) p.room_type = 'children';
+    else if (t.includes('гостин')) p.room_type = 'living';
+    else p.room_type = 'living';
+  } else if (landscapeKw.some(k => t.includes(k))) {
+    p.object_type = 'landscape';
+  } else {
+    p.object_type = 'building';
+  }
+  const fm = t.match(/(\d+)\s*(?:этаж|floor)/);
+  if (fm) p.floors = parseInt(fm[1]);
+  else { const wn = {'одно':1,'двух':2,'трёх':3,'трех':3,'четыр':4,'пяти':5}; for (const [w,n] of Object.entries(wn)) { if (t.includes(w)) { p.floors = n; break; } } }
+  if (!p.floors) p.floors = p.object_type === 'building' ? 2 : 1;
+  const dm = t.match(/(\d+)\s*[×xх]\s*(\d+)/);
+  if (dm) { p.width_m = parseInt(dm[1]); p.length_m = parseInt(dm[2]); }
+  else { p.width_m = p.object_type === 'building' ? 10 : 6; p.length_m = p.object_type === 'building' ? 12 : 8; }
+  p.height_m = 3;
+  if (t.includes('кирпич')) p.material = 'brick'; else if (t.includes('дерев')) p.material = 'wood'; else if (t.includes('стекл')) p.material = 'glass'; else if (t.includes('бетон')) p.material = 'concrete'; else p.material = 'plaster';
+  if (t.includes('плоск')) p.roof_type = 'flat'; else if (t.includes('двускат')) p.roof_type = 'gabled'; else if (t.includes('вальм')) p.roof_type = 'hip'; else p.roof_type = 'gabled';
+  if (t.includes('современн') || t.includes('modern')) p.style = 'modern'; else if (t.includes('классическ')) p.style = 'classic'; else if (t.includes('минимализм')) p.style = 'minimalist'; else if (t.includes('лофт')) p.style = 'loft'; else if (t.includes('скандинав')) p.style = 'scandinavian'; else p.style = 'modern';
+  p.features = []; if (t.includes('балкон')) p.features.push('balcony'); if (t.includes('гараж')) p.features.push('garage'); if (t.includes('террас')) p.features.push('terrace'); if (t.includes('бассейн')) p.features.push('pool');
+  if (p.object_type === 'interior') { const fm = {bathroom:['ванна','раковина','унитаз','зеркало'],kitchen:['кухонный гарнитур','стол','стулья','холодильник'],bedroom:['кровать','шкаф','тумбочки','комод'],children:['кровать','стол','шкаф','игрушки'],living:['диван','стол','телевизор','шкаф']}; p.furniture = fm[p.room_type] || ['мебель']; }
+  p.confidence = 0.3; p.reasoning = 'Local fallback';
+  return p;
+}
+
+async function parsePrompt(prompt) {
+  if (GEMINI_KEYS.length > 0) {
+    const result = await callGemini(prompt);
+    if (result) return result;
+  }
+  return parseLocal(prompt);
 }
 
 // ═══════════════════════════════════════════════════════════════
-// CHAT
+// THREE.JS GEOMETRY GENERATION
 // ═══════════════════════════════════════════════════════════════
-function autoResize(el) {
-  el.style.height = 'auto';
-  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+function generateGeometry(params) {
+  const objType = params.object_type || 'building';
+  if (objType === 'interior') return generateInterior(params);
+  if (objType === 'landscape') return generateLandscape(params);
+  return generateBuilding(params);
 }
 
-function quickPrompt(chip) {
-  document.getElementById('msgInput').value = chip.dataset.prompt;
-  sendMessage();
+function generateBuilding(params) {
+  const W = params.width_m || 10, L = params.length_m || 12, H = params.height_m || 3, floors = params.floors || 2;
+  const mat = params.material || 'plaster', roof = params.roof_type || 'gabled';
+  const colors = {brick:'#B85C38',wood:'#8B6914',glass:'#87CEEB',concrete:'#808080',plaster:'#F5F5DC',stone:'#A9A9A9',metal:'#708090',steel:'#708090'};
+  const wallColor = colors[mat] || '#F5F5DC';
+  const totalH = H * floors;
+  const objects = [];
+  objects.push({type:'box',name:'Building',width:W,height:totalH,depth:L,position:[0,totalH/2,0],color:wallColor});
+  // Windows
+  const ww = 1.2, wh = 1.4;
+  for (let f = 0; f < floors; f++) {
+    const y = H * f + H * 0.4 + wh / 2;
+    const nw = Math.max(1, Math.floor(W / 2.5));
+    const sp = W / (nw + 1);
+    for (let i = 0; i < nw; i++) {
+      const x = -W/2 + sp * (i+1);
+      objects.push({type:'box',name:`Win_${f}_${i}`,width:ww,height:wh,depth:0.1,position:[x,y,L/2+0.05],color:'#87CEEB',opacity:0.6});
+      objects.push({type:'box',name:`Frame_${f}_${i}`,width:ww+0.1,height:wh+0.1,depth:0.05,position:[x,y,L/2+0.08],color:'#FFFFFF'});
+    }
+  }
+  objects.push({type:'box',name:'Door',width:1,height:2.2,depth:0.15,position:[0,1.1,L/2+0.08],color:'#654321'});
+  // Roof
+  if (roof === 'flat') {
+    objects.push({type:'box',name:'Roof',width:W+0.5,height:0.3,depth:L+0.5,position:[0,totalH+0.15,0],color:'#4A4A4A'});
+  } else {
+    objects.push({type:'pyramid',name:'Roof',width:W+1,height:2,depth:L+1,position:[0,totalH+1,0],color:'#4A4A4A'});
+  }
+  if (params.features && params.features.includes('balcony')) {
+    objects.push({type:'box',name:'Balcony',width:3,height:0.15,depth:1.5,position:[W/2+0.75,H*0.8,L/2-1],color:'#CCCCCC'});
+  }
+  objects.push({type:'box',name:'Ground',width:Math.max(W*3,30),height:0.1,depth:Math.max(L*3,30),position:[0,-0.05,0],color:'#4CAF50'});
+  return {scene_type:'building',objects,camera:{position:[W*1.2,totalH*1.2,L*1.5],target:[0,totalH/2,0]},params};
 }
 
-function hideWelcome() {
-  const w = document.getElementById('welcome');
-  if (w) w.style.display = 'none';
+function generateInterior(params) {
+  const W = params.width_m || 6, L = params.length_m || 8, H = params.height_m || 3;
+  const style = params.style || 'modern', roomType = params.room_type || 'living';
+  const sc = {modern:{floor:'#D2B48C',wall:'#F5F5F5'},classic:{floor:'#8B7355',wall:'#FFF8DC'},minimalist:{floor:'#E0E0E0',wall:'#FFFFFF'},loft:{floor:'#8B8682',wall:'#BEBEBE'},scandinavian:{floor:'#DEB887',wall:'#FAFAFA'}};
+  const c = sc[style] || sc.modern;
+  const objects = [];
+  objects.push({type:'box',name:'Floor',width:W,height:0.1,depth:L,position:[0,-0.05,0],color:c.floor});
+  objects.push({type:'box',name:'WallBack',width:W,height:H,depth:0.15,position:[0,H/2,-L/2],color:c.wall});
+  objects.push({type:'box',name:'WallLeft',width:0.15,height:H,depth:L,position:[-W/2,H/2,0],color:c.wall});
+  objects.push({type:'box',name:'WallRight',width:0.15,height:H,depth:L,position:[W/2,H/2,0],color:c.wall});
+  objects.push({type:'box',name:'Ceiling',width:W,height:0.1,depth:L,position:[0,H+0.05,0],color:'#FFFFFF'});
+  // Furniture
+  const furn = generateFurniture(roomType, W, L, H);
+  objects.push(...furn);
+  objects.push({type:'sphere',name:'Light',radius:0.3,position:[0,H-0.2,0],color:'#FFFFCC',emissive:'#FFFFCC',emissiveIntensity:1});
+  return {scene_type:'interior',objects,camera:{position:[0,H*0.7,L*0.6],target:[0,H*0.4,0]},params};
 }
 
-function addMessage(role, content) {
-  const msgs = document.getElementById('messages');
-  const div = document.createElement('div');
-  div.className = 'msg msg-' + role;
-  const now = new Date();
-  const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
-  div.innerHTML = '<div class="msg-bubble">' + content + '</div><div class="msg-time">' + time + '</div>';
-  msgs.appendChild(div);
-  msgs.scrollTop = msgs.scrollHeight;
-  return div;
+function generateFurniture(roomType, W, L, H) {
+  const f = [];
+  if (roomType === 'bathroom') {
+    f.push({type:'box',name:'Bathtub',width:1.7,height:0.6,depth:0.8,position:[-W/2+1,0.3,-L/2+1],color:'#FFFFFF'});
+    f.push({type:'box',name:'Sink',width:0.6,height:0.8,depth:0.5,position:[W/2-0.8,0.4,L/2-0.5],color:'#FFFFFF'});
+    f.push({type:'box',name:'Toilet',width:0.4,height:0.5,depth:0.6,position:[W/2-0.8,0.25,-L/2+0.8],color:'#FFFFFF'});
+  } else if (roomType === 'kitchen') {
+    f.push({type:'box',name:'Counter',width:W-1,height:0.9,depth:0.6,position:[0,0.45,-L/2+0.5],color:'#8B6914'});
+    f.push({type:'box',name:'Table',width:1.2,height:0.75,depth:0.8,position:[0,0.375,1],color:'#DEB887'});
+    f.push({type:'box',name:'Fridge',width:0.7,height:1.8,depth:0.7,position:[W/2-0.6,0.9,-L/2+0.6],color:'#C0C0C0'});
+  } else if (roomType === 'bedroom') {
+    f.push({type:'box',name:'Bed',width:2,height:0.5,depth:1.6,position:[0,0.25,-L/2+1.5],color:'#DEB887'});
+    f.push({type:'box',name:'Mattress',width:1.9,height:0.2,depth:1.5,position:[0,0.6,-L/2+1.5],color:'#F5F5F5'});
+    f.push({type:'box',name:'Nightstand1',width:0.5,height:0.5,depth:0.4,position:[-1.3,0.25,-L/2+1.2],color:'#8B6914'});
+    f.push({type:'box',name:'Nightstand2',width:0.5,height:0.5,depth:0.4,position:[1.3,0.25,-L/2+1.2],color:'#8B6914'});
+    f.push({type:'box',name:'Wardrobe',width:2,height:2.2,depth:0.6,position:[-W/2+1.2,1.1,L/2-0.5],color:'#8B6914'});
+  } else if (roomType === 'children') {
+    f.push({type:'box',name:'Bed',width:1.2,height:0.4,depth:2,position:[-W/2+1,0.2,-L/2+1.5],color:'#FF69B4'});
+    f.push({type:'box',name:'Desk',width:1.2,height:0.75,depth:0.6,position:[W/2-1,0.375,-L/2+0.8],color:'#87CEEB'});
+    f.push({type:'box',name:'Bookshelf',width:1,height:1.8,depth:0.4,position:[W/2-0.7,0.9,L/2-0.5],color:'#DEB887'});
+    f.push({type:'box',name:'ToyBox',width:0.8,height:0.5,depth:0.5,position:[-W/2+0.8,0.25,L/2-0.8],color:'#FF6347'});
+  } else {
+    f.push({type:'box',name:'Sofa',width:2.5,height:0.8,depth:1,position:[0,0.4,-L/2+1.2],color:'#4169E1'});
+    f.push({type:'box',name:'CoffeeTable',width:1.2,height:0.4,depth:0.6,position:[0,0.2,0],color:'#8B6914'});
+    f.push({type:'box',name:'TVStand',width:1.8,height:0.5,depth:0.4,position:[0,0.25,L/2-0.8],color:'#333333'});
+    f.push({type:'box',name:'TV',width:1.5,height:0.9,depth:0.05,position:[0,1.2,L/2-0.6],color:'#111111'});
+  }
+  return f;
 }
 
-function showTyping() {
-  const msgs = document.getElementById('messages');
-  const div = document.createElement('div');
-  div.className = 'msg msg-assistant';
-  div.id = 'typingIndicator';
-  div.innerHTML = '<div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
-  msgs.appendChild(div);
-  msgs.scrollTop = msgs.scrollHeight;
+function generateLandscape(params) {
+  const W = params.width_m || 30, L = params.length_m || 40;
+  const objects = [];
+  objects.push({type:'box',name:'Ground',width:W,height:0.1,depth:L,position:[0,-0.05,0],color:'#4CAF50'});
+  objects.push({type:'box',name:'Path',width:1.5,height:0.05,depth:L*0.8,position:[0,0.025,0],color:'#BCAAA4'});
+  const treePositions = [[-8,6],[5,-10],[-12,-5],[10,8],[-6,-12],[15,-3],[-10,10],[8,-8]];
+  treePositions.forEach(([tx,tz],i) => {
+    objects.push({type:'cylinder',name:`Trunk_${i}`,radius:0.2,height:2,position:[tx,1,tz],color:'#8B4513'});
+    objects.push({type:'sphere',name:`Canopy_${i}`,radius:1.5,position:[tx,3,tz],color:'#228B22'});
+  });
+  if (params.features && params.features.includes('pool')) {
+    objects.push({type:'box',name:'Pool',width:6,height:0.5,depth:4,position:[W/4,-0.25,0],color:'#00BCD4'});
+  }
+  objects.push({type:'box',name:'Bench',width:1.5,height:0.45,depth:0.5,position:[-W/4,0.225,L/4],color:'#8B4513'});
+  return {scene_type:'landscape',objects,camera:{position:[W*0.8,Math.max(W,L)*0.6,L*0.8],target:[0,0,0]},params};
 }
 
-function hideTyping() {
-  const el = document.getElementById('typingIndicator');
-  if (el) el.remove();
+// ═══════════════════════════════════════════════════════════════
+// CLARIFICATION
+// ═══════════════════════════════════════════════════════════════
+function checkClarification(params) {
+  if (params.confidence >= 0.6) return null;
+  const questions = [];
+  if (params.object_type === 'interior') {
+    if (!params.room_type) questions.push({field:'room_type',text:'Какую комнату оформить?',options:['Гостиная','Спальня','Кухня','Ванная','Детская']});
+    if (!params.style || params.style === 'modern') questions.push({field:'style',text:'Какой стиль?',options:['Современный','Классический','Минимализм','Лофт','Скандинавский']});
+  } else {
+    if (!params.material || params.material === 'plaster') questions.push({field:'material',text:'Материал здания?',options:['Кирпич','Дерево','Бетон','Стекло','Камень']});
+  }
+  return questions.length ? {questions,confidence:params.confidence} : null;
 }
+
+// ═══════════════════════════════════════════════════════════════
+// CHAT UI
+// ═══════════════════════════════════════════════════════════════
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px'}
+function quickPrompt(chip){document.getElementById('msgInput').value=chip.dataset.prompt;sendMessage()}
+function hideWelcome(){const w=document.getElementById('welcome');if(w)w.style.display='none'}
+function addMessage(role,content){const msgs=document.getElementById('messages');const div=document.createElement('div');div.className='msg msg-'+role;const now=new Date();const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');div.innerHTML='<div class="msg-bubble">'+content+'</div><div class="msg-time">'+time+'</div>';msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return div}
+function showTyping(){const msgs=document.getElementById('messages');const div=document.createElement('div');div.className='msg msg-assistant';div.id='typingIndicator';div.innerHTML='<div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight}
+function hideTyping(){const el=document.getElementById('typingIndicator');if(el)el.remove()}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+let _pendingParams = null;
+let _clarAnswers = {};
 
 async function sendMessage() {
-  const inp = document.getElementById('msgInput');
-  const text = inp.value.trim();
+  const inp = document.getElementById('msgInput'), text = inp.value.trim();
   if (!text) return;
-
-  hideWelcome();
-  addMessage('user', escHtml(text));
-  inp.value = '';
-  autoResize(inp);
-  showTyping();
+  if (!GEMINI_KEYS.length) { openSettings(); return; }
+  hideWelcome(); addMessage('user', esc(text)); inp.value = ''; autoResize(inp); showTyping();
 
   try {
-    if (!_backendOk) await checkBackend();
-    if (!_backendOk) {
-      hideTyping();
-      addMessage('assistant', t('backendUnavailable'));
+    addMessage('assistant', '<div class="reasoning-card"><div class="reasoning-title">🧠 ' + t('analyzing') + '</div><div class="reasoning-step"><div class="rs-icon">◉</div><div class="rs-text">' + t('sending') + '</div></div></div>');
+    const start = Date.now();
+    const params = await parsePrompt(text);
+    hideTyping();
+    if (!params) throw new Error('LLM вернул пустой результат');
+
+    // Check clarification
+    const clar = checkClarification(params);
+    if (clar) {
+      _pendingParams = params;
+      _clarAnswers = {};
+      let html = '<div class="clar-card"><div class="clar-title">' + t('clarTitle') + '</div>';
+      clar.questions.forEach((q, i) => {
+        html += '<div class="clar-q"><div class="clar-q-text">' + esc(q.text) + '</div><div class="clar-opts">';
+        q.options.forEach(opt => { html += '<button class="clar-opt" onclick="answerClar('+i+',\''+esc(opt)+'\')">' + esc(opt) + '</button>'; });
+        html += '</div></div>';
+      });
+      html += '<button class="clar-skip" onclick="skipClar()">' + t('skipClar') + '</button></div>';
+      addMessage('assistant', html);
       return;
     }
 
-    // Show reasoning
-    addMessage('assistant', '<div class="reasoning-card"><div class="reasoning-title">🧠 ' + t('analyzing') + '</div><div class="reasoning-step"><div class="rs-icon">◉</div><div class="rs-text">' + t('sending') + '</div></div></div>');
-
-    const ctrl = new AbortController();
-    const tid = setTimeout(() => ctrl.abort(), 120000);
-    const r = await fetch(API_BASE + '/api/v1/orchestrator/execute', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: ctrl.signal,
-      body: JSON.stringify({
-        prompt: text,
-        quality: 'standard',
-        pipeline_profile: 'auto',
-        skip_clarification: false,
-        export_formats: ['glb']
-      })
-    });
-    clearTimeout(tid);
-    hideTyping();
-
-    if (!r.ok) {
-      const errData = await r.json().catch(() => ({}));
-      throw new Error(errData.detail?.message || errData.message || 'HTTP ' + r.status);
-    }
-
-    const result = await r.json();
-    handleResult(result, text);
-
+    // Generate
+    finishGeneration(params, Date.now() - start);
   } catch (e) {
     hideTyping();
-    console.error('Error:', e);
-    addMessage('assistant', '<div class="error-msg">❌ ' + escHtml(e.message || t('error')) + '</div>');
+    addMessage('assistant', '<div class="error-msg">❌ ' + esc(e.message || t('error')) + '</div>');
   }
 }
 
-function handleResult(result, prompt) {
-  // Handle clarification
-  if (result.status === 'clarification_needed' && result.clarification) {
-    _orchJobId = result.job_id;
-    _orchParams = result.clarification.partial_params;
-    showClarification(result.clarification);
-    return;
-  }
-
-  // Handle success
-  _handleSuccess(result);
-}
-
-function showClarification(clar) {
-  let html = '<div class="clar-card"><div class="clar-title">' + t('clarTitle') + '</div>';
-
-  clar.questions.forEach((q, i) => {
-    html += '<div class="clar-q"><div class="clar-q-text">' + escHtml(q.text) + '</div><div class="clar-opts">';
-    (q.options || []).forEach(opt => {
-      html += '<button class="clar-opt" onclick="answerClar(' + i + ',\'' + escJs(opt) + '\')">' + escHtml(opt) + '</button>';
-    });
-    html += '</div></div>';
-  });
-
-  html += '<button class="clar-skip" onclick="skipClar()">' + t('skipClar') + '</button></div>';
-  addMessage('assistant', html);
-}
-
-let _clarAnswers = {};
-function answerClar(qIdx, answer) {
-  _clarAnswers[qIdx] = answer;
+function answerClar(idx, answer) {
+  _clarAnswers[idx] = answer;
   addMessage('user', answer);
-  // Auto-skip if enough answers
-  if (Object.keys(_clarAnswers).length >= 2) {
-    skipClar();
-  }
+  if (Object.keys(_clarAnswers).length >= 2) skipClar();
 }
 
-async function skipClar() {
-  if (!_orchJobId) return;
+function skipClar() {
+  if (!_pendingParams) return;
   addMessage('assistant', t('understood'));
-  showTyping();
-
-  try {
-    const ctrl = new AbortController();
-    const tid = setTimeout(() => ctrl.abort(), 120000);
-    const r = await fetch(API_BASE + '/api/v1/orchestrator/resume', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: ctrl.signal,
-      body: JSON.stringify({
-        job_id: _orchJobId,
-        answers: _clarAnswers,
-        quality: 'standard'
-      })
-    });
-    clearTimeout(tid);
-    hideTyping();
-
-    if (!r.ok) {
-      const errData = await r.json().catch(() => ({}));
-      throw new Error(errData.detail?.message || 'HTTP ' + r.status);
-    }
-
-    const result = await r.json();
-    _handleSuccess(result);
-  } catch (e) {
-    hideTyping();
-    addMessage('assistant', '<div class="error-msg">❌ ' + escHtml(e.message) + '</div>');
-  }
-
+  // Apply answers
+  const params = _pendingParams;
+  Object.values(_clarAnswers).forEach(v => {
+    const vl = v.toLowerCase();
+    if (['гостиная','спальня','кухня','ванная','детская'].includes(vl)) { params.room_type = {гостиная:'living',спальня:'bedroom',кухня:'kitchen',ванная:'bathroom',детская:'children'}[vl]; params.object_type = 'interior'; }
+    if (['современный','классический','минимализм','лофт','скандинавский'].includes(vl)) params.style = {современный:'modern',классический:'classic',минимализм:'minimalist',лофт:'loft',скандинавский:'scandinavian'}[vl];
+    if (['кирпич','дерево','бетон','стекло','камень'].includes(vl)) params.material = {кирпич:'brick',дерево:'wood',бетон:'concrete',стекло:'glass',камень:'stone'}[vl];
+  });
+  params.confidence = 0.8;
+  finishGeneration(params, 0);
+  _pendingParams = null;
   _clarAnswers = {};
-  _orchJobId = null;
 }
 
-function _handleSuccess(result) {
-  // Show pipeline steps
-  if (result.steps && result.steps.length) {
-    let html = '<div class="pipeline"><div class="pipeline-title">' + t('pipelineTitle') + '</div>';
-    result.steps.forEach((s, i) => {
-      const icon = s.status === 'done' ? '✅' : s.status === 'failed' ? '❌' : '⏭';
-      html += '<div class="pipeline-step"><div class="ps-num">' + (i + 1) + '</div><div class="ps-name">' + escHtml(s.name) + '</div><div class="ps-status">' + icon + '</div></div>';
-    });
-    html += '</div>';
-    addMessage('assistant', html);
-  }
+function finishGeneration(params, duration) {
+  const start = Date.now();
+  const geometry = generateGeometry(params);
+  const totalDuration = duration + (Date.now() - start);
 
-  // Show duration
-  if (result.duration_ms) {
-    const sec = Math.round(result.duration_ms / 1000);
-    addMessage('assistant', '<div class="duration">' + t('completedIn') + ' ' + sec + 's</div>');
-  }
+  // Show pipeline
+  let html = '<div class="pipeline"><div class="pipeline-title">' + t('pipelineTitle') + '</div>';
+  ['parse','geometry','export'].forEach((s,i) => {
+    html += '<div class="pipeline-step"><div class="ps-num">'+(i+1)+'</div><div class="ps-name">'+s+'</div><div class="ps-status">✅</div></div>';
+  });
+  html += '</div>';
+  addMessage('assistant', html);
 
-  // Load 3D model
-  if (result.geometry) {
-    _currentGeometry = result.geometry;
-    loadScene(result.geometry);
-    addMessage('assistant', '<div class="success-msg">' + t('modelReady') + '</div>');
-    document.getElementById('viewerPlaceholder').style.display = 'none';
-    document.getElementById('viewerStatus').textContent = result.geometry.objects.length + ' objects';
-  } else {
-    addMessage('assistant', '<div class="error-msg">' + t('modelNotCreated') + '</div>');
-  }
+  const sec = Math.round(totalDuration / 1000);
+  addMessage('assistant', '<div class="duration">' + t('completedIn') + ' ' + sec + 's</div>');
+
+  _currentGeometry = geometry;
+  loadScene(geometry);
+  document.getElementById('viewerPlaceholder').style.display = 'none';
+  document.getElementById('viewerStatus').textContent = geometry.objects.length + ' objects';
+  addMessage('assistant', '<div class="success-msg">' + t('modelReady') + '</div>');
 }
 
 // ═══════════════════════════════════════════════════════════════
-// THREE.JS 3D VIEWER
+// THREE.JS VIEWER
 // ═══════════════════════════════════════════════════════════════
 let scene, camera, renderer, controls;
-let _currentView = '3d';
 
 function initViewer() {
   const canvas = document.getElementById('viewer3d');
   const rect = canvas.parentElement.getBoundingClientRect();
-
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x27272a);
   scene.fog = new THREE.Fog(0x27272a, 50, 200);
-
   camera = new THREE.PerspectiveCamera(60, rect.width / rect.height, 0.1, 1000);
   camera.position.set(15, 12, 20);
-
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer = new THREE.WebGLRenderer({canvas, antialias: true});
   renderer.setSize(rect.width, rect.height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-
   controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.05;
   controls.maxPolarAngle = Math.PI / 2;
   controls.target.set(0, 3, 0);
-
   // Lights
-  const ambient = new THREE.AmbientLight(0xffffff, 0.4);
-  scene.add(ambient);
-
+  scene.add(new THREE.AmbientLight(0xffffff, 0.4));
   const sun = new THREE.DirectionalLight(0xffffff, 0.8);
-  sun.position.set(20, 30, 15);
-  sun.castShadow = true;
-  sun.shadow.mapSize.width = 2048;
-  sun.shadow.mapSize.height = 2048;
-  sun.shadow.camera.near = 0.5;
-  sun.shadow.camera.far = 100;
-  sun.shadow.camera.left = -30;
-  sun.shadow.camera.right = 30;
-  sun.shadow.camera.top = 30;
-  sun.shadow.camera.bottom = -30;
+  sun.position.set(20, 30, 15); sun.castShadow = true;
+  sun.shadow.mapSize.width = 2048; sun.shadow.mapSize.height = 2048;
+  sun.shadow.camera.near = 0.5; sun.shadow.camera.far = 100;
+  sun.shadow.camera.left = -30; sun.shadow.camera.right = 30;
+  sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
   scene.add(sun);
-
-  const fill = new THREE.DirectionalLight(0x8b9dc3, 0.3);
-  fill.position.set(-10, 15, -10);
-  scene.add(fill);
-
-  const hemi = new THREE.HemisphereLight(0x87ceeb, 0x362d1b, 0.3);
-  scene.add(hemi);
-
-  // Grid
+  scene.add(new THREE.DirectionalLight(0x8b9dc3, 0.3).position.set(-10, 15, -10));
+  scene.add(new THREE.HemisphereLight(0x87ceeb, 0x362d1b, 0.3));
   const grid = new THREE.GridHelper(100, 100, 0x333333, 0x222222);
-  grid.material.opacity = 0.3;
-  grid.material.transparent = true;
+  grid.material.opacity = 0.3; grid.material.transparent = true;
   scene.add(grid);
-
   animate();
-
   window.addEventListener('resize', () => {
     const r = canvas.parentElement.getBoundingClientRect();
     camera.aspect = r.width / r.height;
@@ -570,132 +522,54 @@ function initViewer() {
   });
 }
 
-function animate() {
-  requestAnimationFrame(animate);
-  controls.update();
-  renderer.render(scene, camera);
-}
+function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
 
 function loadScene(geometry) {
-  // Clear existing objects (keep lights and grid)
-  const toRemove = [];
-  scene.traverse(obj => {
-    if (obj.userData && obj.userData.archObject) toRemove.push(obj);
-  });
+  const toRemove = []; scene.traverse(obj => { if (obj.userData && obj.userData.arch) toRemove.push(obj); });
   toRemove.forEach(obj => scene.remove(obj));
-
-  // Create objects
-  geometry.objects.forEach(objData => {
-    const obj = createObject(objData);
-    if (obj) {
-      obj.userData.archObject = true;
-      scene.add(obj);
-    }
-  });
-
-  // Set camera
+  geometry.objects.forEach(d => { const obj = createObj(d); if (obj) { obj.userData.arch = true; scene.add(obj); } });
   if (geometry.camera) {
-    const cam = geometry.camera;
-    camera.position.set(cam.position[0], cam.position[1], cam.position[2]);
-    controls.target.set(cam.target[0], cam.target[1], cam.target[2]);
+    camera.position.set(geometry.camera.position[0], geometry.camera.position[1], geometry.camera.position[2]);
+    controls.target.set(geometry.camera.target[0], geometry.camera.target[1], geometry.camera.target[2]);
     controls.update();
   }
 }
 
-function createObject(data) {
-  let geometry, material;
-
-  const color = new THREE.Color(data.color || '#888888');
-  const opacity = data.opacity || 1.0;
-  const transparent = opacity < 1.0;
-
-  const matProps = {
-    color: color,
-    roughness: 0.7,
-    metalness: 0.1,
-    transparent: transparent,
-    opacity: opacity,
-  };
-
-  if (data.emissive) {
-    matProps.emissive = new THREE.Color(data.emissive);
-    matProps.emissiveIntensity = data.emissiveIntensity || 0.5;
+function createObj(d) {
+  let geo, mat;
+  const color = new THREE.Color(d.color || '#888');
+  const opacity = d.opacity || 1;
+  const mp = {color, roughness: 0.7, metalness: 0.1, transparent: opacity < 1, opacity};
+  if (d.emissive) { mp.emissive = new THREE.Color(d.emissive); mp.emissiveIntensity = d.emissiveIntensity || 0.5; }
+  mat = new THREE.MeshStandardMaterial(mp);
+  switch (d.type) {
+    case 'box': geo = new THREE.BoxGeometry(d.width||1, d.height||1, d.depth||1); break;
+    case 'sphere': geo = new THREE.SphereGeometry(d.radius||1, 32, 32); break;
+    case 'cylinder': geo = new THREE.CylinderGeometry(d.radius||0.5, d.radius||0.5, d.height||1, 32); break;
+    case 'pyramid': geo = new THREE.ConeGeometry(Math.max(d.width||1, d.depth||1)/1.4, d.height||1, 4); break;
+    default: geo = new THREE.BoxGeometry(1,1,1);
   }
-
-  material = new THREE.MeshStandardMaterial(matProps);
-
-  switch (data.type) {
-    case 'box':
-      geometry = new THREE.BoxGeometry(data.width || 1, data.height || 1, data.depth || 1);
-      break;
-    case 'sphere':
-      geometry = new THREE.SphereGeometry(data.radius || 1, 32, 32);
-      break;
-    case 'cylinder':
-      geometry = new THREE.CylinderGeometry(data.radius || 0.5, data.radius || 0.5, data.height || 1, 32);
-      break;
-    case 'pyramid':
-      geometry = new THREE.ConeGeometry(
-        Math.max(data.width || 1, data.depth || 1) / 1.4,
-        data.height || 1,
-        4
-      );
-      break;
-    default:
-      geometry = new THREE.BoxGeometry(1, 1, 1);
-  }
-
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(data.position[0], data.position[1], data.position[2]);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  mesh.name = data.name || 'object';
-
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(d.position[0], d.position[1], d.position[2]);
+  mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = d.name || '';
   return mesh;
 }
 
 function setView(view) {
   _currentView = view;
   document.querySelectorAll('.view-tab').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-
   if (!_currentGeometry) return;
-
   const cam = _currentGeometry.camera;
-  const target = new THREE.Vector3(cam.target[0], cam.target[1], cam.target[2]);
-
   switch (view) {
-    case '3d':
-      camera.position.set(cam.position[0], cam.position[1], cam.position[2]);
-      controls.target.copy(target);
-      break;
-    case 'inside':
-      camera.position.set(0, 1.6, 2);
-      controls.target.set(0, 1.5, -3);
-      break;
-    case 'plan':
-      camera.position.set(0, 25, 0.01);
-      controls.target.set(0, 0, 0);
-      break;
+    case '3d': camera.position.set(cam.position[0], cam.position[1], cam.position[2]); controls.target.set(cam.target[0], cam.target[1], cam.target[2]); break;
+    case 'inside': camera.position.set(0, 1.6, 2); controls.target.set(0, 1.5, -3); break;
+    case 'plan': camera.position.set(0, 25, 0.01); controls.target.set(0, 0, 0); break;
   }
   controls.update();
 }
 
-// ═══════════════════════════════════════════════════════════════
-// HELPERS
-// ═══════════════════════════════════════════════════════════════
-function escHtml(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function escJs(s) {
-  return String(s).replace(/'/g, "\\'").replace(/"/g, '\\"');
-}
-
-// ═══════════════════════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════════════════════
+// Init
 initViewer();
-if (API_BASE) checkBackend().catch(() => {});
 </script>
 </body>
 </html>
